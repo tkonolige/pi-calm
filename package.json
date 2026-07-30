@@ -1,0 +1,39 @@
+{
+  "name": "pi-calm",
+  "version": "1.0.0",
+  "description": "Calm transcript presentation for the Pi coding agent. On by default: hides tool shells and thinking while keeping conversation and Working... always visible. /calm thinking shows CoT.",
+  "author": "Jesse Zhang",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JesseZhang97/pi-calm.git"
+  },
+  "homepage": "https://github.com/JesseZhang97/pi-calm#readme",
+  "bugs": {
+    "url": "https://github.com/JesseZhang97/pi-calm/issues"
+  },
+  "keywords": [
+    "pi-package",
+    "pi-extension",
+    "calm",
+    "tui"
+  ],
+  "license": "MIT",
+  "files": [
+    "extensions",
+    "README.md",
+    "LICENSE",
+    "package.json"
+  ],
+  "type": "module",
+  "peerDependencies": {
+    "@earendil-works/pi-ai": "*",
+    "@earendil-works/pi-coding-agent": "*",
+    "@earendil-works/pi-tui": "*",
+    "typebox": "*"
+  },
+  "pi": {
+    "extensions": [
+      "./extensions/calm/index.ts"
+    ]
+  }
+}
