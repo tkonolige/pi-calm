@@ -2,6 +2,8 @@
 
 Conversation-only transcript presentation for the [Pi](https://github.com/badlogic/pi-mono) coding agent.
 
+[简体中文](README.zh-CN.md)
+
 Ported from [firstmate](https://github.com/kunchenguid/firstmate)'s `/calm` mode into a standalone Pi extension you can install and use outside firstmate.
 
 ## What it does
