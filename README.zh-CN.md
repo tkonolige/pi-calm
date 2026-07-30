@@ -1,20 +1,22 @@
 # pi-calm
 
-面向 [Pi](https://github.com/badlogic/pi-mono) coding agent 的简洁对话式 transcript 展示扩展。
+让 [Pi](https://github.com/badlogic/pi-mono) 工作时更清爽、更容易跟进。
 
 English | [简体中文](README.zh-CN.md)
 
-## 功能
+**pi-calm** 保留对话内容和 `Working...` 状态，同时把工具执行噪音和可选的思考内容安静地收起来。它只改变终端展示，不会改变工具执行、模型上下文或 session 数据。
 
-Calm **默认开启**。启用时：
+## 保留什么，隐藏什么
 
-| 保留显示 | 隐藏（仅展示层） |
+Calm **默认开启**：
+
+| 保留显示 | 收起（仅展示层） |
 | --- | --- |
 | 用户真实提示 | 所有工具行（内置工具和用户自定义 custom tools） |
 | 助手真实文本 | 思考 / CoT 区块（`/calm thinking` 可显示） |
 | Pi 原生 `Working...` 行 | 带 `U+2063` envelope 的操作型用户行 |
 
-工具仍然会执行，结果仍会保存在 session 中，也不会改变模型上下文、消息顺序或权限。关闭 Calm 后，隐藏内容会恢复显示。
+隐藏内容仍会保存在 session 中，关闭 Calm 后会恢复显示。
 
 ## 安装
 

@@ -1,7 +1,7 @@
 {
   "name": "pi-calm",
-  "version": "1.0.0",
-  "description": "Calm transcript presentation for the Pi coding agent. On by default: hides tool shells and thinking while keeping conversation and Working... always visible. /calm thinking shows CoT.",
+  "version": "1.0.1",
+  "description": "Make Pi easier to follow while it works: keep the conversation and Working... visible while quietly hiding tool chatter and optional thinking. Toggle it with /calm on, /calm thinking, and /calm off.",
   "author": "Jesse Zhang",
   "repository": {
     "type": "git",

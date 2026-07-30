@@ -1,22 +1,22 @@
 # pi-calm
 
-Conversation-only transcript presentation for the [Pi](https://github.com/badlogic/pi-mono) coding agent.
+A calmer way to read [Pi](https://github.com/badlogic/pi-mono) while it works.
 
 [简体中文](README.zh-CN.md)
 
-Ported from [firstmate](https://github.com/kunchenguid/firstmate)'s `/calm` mode into a standalone Pi extension you can install and use outside firstmate.
+**pi-calm** keeps the conversation and Pi's `Working...` status easy to follow, while quietly tucking away tool chatter and optional thinking. It changes only what you see in the terminal—tool execution, model context, and session data stay untouched.
 
-## What it does
+## What stays visible
 
-Calm is **on by default**. While active:
+Calm is **on by default**:
 
-| Visible | Hidden (presentation only) |
+| Stays visible | Quietly hidden (presentation only) |
 | --- | --- |
 | Genuine user prompts | Thinking / CoT blocks (unless `/calm thinking`) |
 | Genuine assistant text | All tool shells (built-in and user-defined) |
 | Pi's native `Working...` row (always on, cannot be disabled) | Operational user rows marked with `U+2063` envelopes |
 
-Nothing else changes: tool execution, model context, session storage, ordering, and authority stay the same. Hidden content remains in the session and is restored when you turn Calm off. `/export` and `/share` briefly restore stock rendering for the serialization pass.
+Hidden content remains in the session and comes back when you turn Calm off. `/export` and `/share` briefly restore Pi's normal rendering so exported content remains complete.
 
 ## Install
 
@@ -29,7 +29,13 @@ pi install git:github.com/JesseZhang97/pi-calm
 The package is discoverable by Pi's package gallery/index through the
 `pi-package` keyword in `package.json`.
 
-### Option B — Local path
+### Option B — npm package
+
+```sh
+pi install npm:pi-calm
+```
+
+### Option C — Local path
 
 From this directory:
 
@@ -43,14 +49,14 @@ Or install as a path package from anywhere:
 pi install ./path/to/calm-mode
 ```
 
-### Option C — Global extension copy
+### Option D — Global extension copy
 
 ```sh
 mkdir -p ~/.pi/agent/extensions
 cp -R extensions/calm ~/.pi/agent/extensions/calm
 ```
 
-### Option D — One-shot test
+### Option E — One-shot test
 
 ```sh
 pi -e ./extensions/calm/index.ts
