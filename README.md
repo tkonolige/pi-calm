@@ -13,8 +13,9 @@ Calm is **on by default**:
 | Stays visible | Quietly hidden (presentation only) |
 | --- | --- |
 | Genuine user prompts | Thinking / CoT blocks (unless `/calm thinking`) |
-| Genuine assistant text | All tool shells (built-in and user-defined) |
-| Pi's native `Working...` row (always on, cannot be disabled) | Operational user rows marked with `U+2063` envelopes |
+| Genuine assistant text | Ordinary tool chatter (built-in and user-defined tools) |
+| Deliverable tools (`plan_mode_complete`, `PI_CALM_VISIBLE_TOOLS`) | Operational user rows marked with `U+2063` envelopes |
+| Pi's native `Working...` row (always on, cannot be disabled) | |
 
 Hidden content remains in the session and comes back when you turn Calm off. `/export` and `/share` briefly restore Pi's normal rendering so exported content remains complete.
 
@@ -38,12 +39,6 @@ pi install npm:pi-calm
 ### Option C — Local path
 
 From this directory:
-
-```sh
-pi install /Users/daydreamer/Developer/calm-mode
-```
-
-Or install as a path package from anywhere:
 
 ```sh
 pi install ./path/to/calm-mode
@@ -97,6 +92,17 @@ Contents:
 Missing file → defaults to **on**. Override the path with `PI_CALM_PREFERENCE_PATH`.
 
 Preference is restored on every `session_start` (startup, resume, new, fork, reload).
+
+## Visible tools exemption
+
+While Calm tucks away routine tool chatter (`read`, `bash`, `edit`, etc.), tools whose execution result is a primary user deliverable remain visible.
+
+- **`plan_mode_complete`**: Automatically kept visible so proposals from [`pi-plan-mode`](https://github.com/narumitw/pi-plan-mode) can be read directly in the transcript.
+- **`PI_CALM_VISIBLE_TOOLS`**: Comma-separated environment variable to exempt additional tools:
+
+```sh
+export PI_CALM_VISIBLE_TOOLS="generate_report,review_summary"
+```
 
 ## Operational rows (optional)
 

@@ -12,9 +12,10 @@ Calm **默认开启**：
 
 | 保留显示 | 收起（仅展示层） |
 | --- | --- |
-| 用户真实提示 | 所有工具行（内置工具和用户自定义 custom tools） |
-| 助手真实文本 | 思考 / CoT 区块（`/calm thinking` 可显示） |
-| Pi 原生 `Working...` 行 | 带 `U+2063` envelope 的操作型用户行 |
+| 用户真实提示 | 思考 / CoT 区块（`/calm thinking` 可显示） |
+| 助手真实文本 | 常规工具执行噪音（内置工具与自定义工具） |
+| 交付型关键工具（`plan_mode_complete`, `PI_CALM_VISIBLE_TOOLS`） | 带 `U+2063` envelope 的操作型用户行 |
+| Pi 原生 `Working...` 行 | |
 
 隐藏内容仍会保存在 session 中，关闭 Calm 后会恢复显示。
 
@@ -69,6 +70,17 @@ pi install /path/to/calm-mode
 | `off` | Calm 关闭 |
 
 可通过 `PI_CALM_PREFERENCE_PATH` 覆盖保存路径。
+
+## 交付型工具白名单
+
+Calm 默认收起过程型的工具噪音（`read`, `bash`, `edit` 等），但对于结果即为最终交付物的工具，保留在 transcript 中完整呈现：
+
+- **`plan_mode_complete`**：默认放行，确保 [`pi-plan-mode`](https://github.com/narumitw/pi-plan-mode) 生成的计划 Markdown 在终端中清晰可读。
+- **`PI_CALM_VISIBLE_TOOLS`**：可通过此环境变量配置需要额外放行的工具名列表（逗号分隔）：
+
+```sh
+export PI_CALM_VISIBLE_TOOLS="generate_report,review_summary"
+```
 
 ## 展示范围
 
