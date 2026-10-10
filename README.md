@@ -130,12 +130,13 @@ Near misses stay visible (quoted markers, plain `FIRSTMATE_OP:` without `U+2063`
 
 Pi has no global transcript filter. These stay visible even with Calm on:
 
+- Deliverable-oriented tool rows (`plan_mode_complete`, and any tool names in `PI_CALM_VISIBLE_TOOLS`)
 - User-bash (`!` / `!!`)
 - Skill / compaction / branch summary rows
 - Custom messages and entries emitted by third-party extensions
 - Generic system / cache / command notices
 
-Adapters probe the exact Pi APIs they patch (`AssistantMessageComponent.updateContent`, `ToolExecutionComponent.render`, `InteractiveMode.addMessageToChat`, `InteractiveMode.setWorkingVisible`). The `ToolExecutionComponent` patch blanks every tool row, including user-defined tools, even if another extension wins Pi's first-wins tool ownership (e.g. `pi-tool-display`). If a future Pi removes a seam, that adapter logs a diagnostic and skips; `/calm` and the rest keep working. No numeric version gate.
+Adapters probe the exact Pi APIs they patch (`AssistantMessageComponent.updateContent`, `ToolExecutionComponent.render`, `InteractiveMode.addMessageToChat`, `InteractiveMode.setWorkingVisible`). The `ToolExecutionComponent` patch blanks ordinary tool rows (including user-defined tools) while allowing deliverable tools like `plan_mode_complete` to remain visible. If a future Pi removes a seam, that adapter logs a diagnostic and skips; `/calm` and the rest keep working. No numeric version gate.
 
 Verified against Pi **0.81.1 – 0.82.1**.
 

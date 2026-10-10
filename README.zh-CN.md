@@ -74,7 +74,8 @@ pi install /path/to/calm-mode
 
 Calm 使用 Pi 的展示层 seam：
 
-- 所有 `ToolExecutionComponent` 工具行都会隐藏，包括任意第三方 custom tools
+- 绝大多数 `ToolExecutionComponent` 工具行都会隐藏，包括任意第三方 custom tools
+- 交付型关键工具（如 `pi-plan-mode` 的 `plan_mode_complete`，以及通过 `PI_CALM_VISIBLE_TOOLS` 环境变量指定的工具）会保留正常显示
 - custom messages 和 custom entries 仍然显示
 - compaction / branch summary 仍然显示
 - `!` / `!!` 用户 bash 行仍然显示

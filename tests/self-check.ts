@@ -137,7 +137,7 @@ const { installCalmAssistantLayout } = await import(
 const { installCalmOperationalUserLayout } = await import(
   "../extensions/calm/lib/operational-user-layout.ts"
 );
-const { installCalmToolExecutionLayout } = await import(
+const { installCalmToolExecutionLayout, isCalmToolVisible, CALM_VISIBLE_TOOL_NAMES } = await import(
   "../extensions/calm/lib/tool-execution-layout.ts"
 );
 const { installCalmWorkingLock } = await import(
@@ -148,9 +148,65 @@ installCalmOperationalUserLayout();
 installCalmToolExecutionLayout();
 installCalmWorkingLock();
 
+// Tool rows are hidden by default, but deliverable tools like plan_mode_complete stay visible
+assert.equal(isCalmToolVisible("plan_mode_complete"), true);
+assert.equal(isCalmToolVisible("bash"), false);
+assert.equal(isCalmToolVisible("read"), false);
+
+// Environment variable override
+process.env.PI_CALM_VISIBLE_TOOLS = "custom_report,another_tool";
+assert.equal(isCalmToolVisible("custom_report"), true);
+assert.equal(isCalmToolVisible("another_tool"), true);
+assert.equal(isCalmToolVisible("unknown_tool"), false);
+delete process.env.PI_CALM_VISIBLE_TOOLS;
+
 // Tool rows are hidden by their shared renderer, not by a built-in name list.
 const toolRender = PiCodingAgent.ToolExecutionComponent.prototype.render;
 assert.deepEqual(toolRender.call({}, 80), []);
+assert.deepEqual(toolRender.call({ toolName: "bash" }, 80), []);
+
+// Test real ToolExecutionComponent instances
+PiCodingAgent.initTheme?.();
+const fakePlanDef = {
+  name: "plan_mode_complete",
+  renderResult: () => ({ render: () => ["Rendered Plan"] }),
+};
+const planComponent = new PiCodingAgent.ToolExecutionComponent(
+  "plan_mode_complete",
+  "call_plan",
+  { plan: "test" },
+  {},
+  fakePlanDef,
+  {},
+  ".",
+);
+planComponent.updateResult({
+  content: [{ type: "text", text: "Rendered Plan" }],
+  isError: false,
+});
+// Under Calm, plan_mode_complete must remain visible (non-empty lines)
+assert.equal(planComponent.render(80).length > 0, true);
+
+// Under Calm, standard tools like bash must be hidden
+const bashComponent = new PiCodingAgent.ToolExecutionComponent(
+  "bash",
+  "call_bash",
+  { command: "ls" },
+  {},
+  undefined,
+  {},
+  ".",
+);
+bashComponent.updateResult({
+  content: [{ type: "text", text: "file1" }],
+  isError: false,
+});
+assert.deepEqual(bashComponent.render(80), []);
+
+// When Calm is off, bash is also visible
+applyCalmPreference({ active: false, thinking: false });
+assert.equal(bashComponent.render(80).length > 0, true);
+applyCalmPreference({ active: true, thinking: false });
 
 // Idempotent reinstall
 installCalmAssistantLayout();
