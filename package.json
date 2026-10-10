@@ -1,6 +1,6 @@
 {
   "name": "pi-calm",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Make Pi easier to follow while it works: keep the conversation and Working... visible while quietly hiding tool chatter and optional thinking. Toggle it with /calm on, /calm thinking, and /calm off.",
   "author": "Jesse Zhang",
   "repository": {
