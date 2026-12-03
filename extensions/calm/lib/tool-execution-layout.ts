@@ -39,6 +39,13 @@ const CALM_TOOL_EXECUTION_LAYOUT_ORIGINAL = Symbol.for(
 /** Default tools exempted from Calm hiding because their output is user-facing deliverables. */
 export const CALM_VISIBLE_TOOL_NAMES = new Set<string>([
   "plan_mode_complete",
+  "TaskCreate",
+  "TaskUpdate",
+  "TaskList",
+  "TaskGet",
+  "todo",
+  "TodoWrite",
+  "TodoRead",
 ]);
 
 export function isCalmToolVisible(toolName?: string): boolean {

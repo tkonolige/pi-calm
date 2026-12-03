@@ -45,6 +45,7 @@ import type {
 import { getAgentDir } from "@earendil-works/pi-coding-agent";
 import { getKeybindings, type AutocompleteItem } from "@earendil-works/pi-tui";
 import { installCalmAssistantLayout } from "./lib/assistant-layout.ts";
+import { installCalmCustomEntryLayout } from "./lib/custom-entry-layout.ts";
 import { installCalmOperationalUserLayout } from "./lib/operational-user-layout.ts";
 import { installCalmToolExecutionLayout } from "./lib/tool-execution-layout.ts";
 import { installCalmWorkingLock } from "./lib/working-lock.ts";
@@ -111,6 +112,64 @@ export function getCalmArgumentCompletions(
   return matches.length > 0 ? matches : null;
 }
 
+// --- Live thinking status line (Working row) --------------------------------
+const MAX_SNIPPET_LEN = 80;
+let lastShownSnippet: string | undefined;
+
+function getLatestThinkingIntent(text: string): string | undefined {
+  const lines = text
+    .split(/\n+/)
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0);
+
+  if (lines.length === 0) return undefined;
+
+  // Filler/backtracking utterances to skip.
+  const FILLER_RE =
+    /^(hmm|uh|um|wait\.?|ok\.?$|okay\.?$|no\.?$|nope|actually\.?$|well\.?$|so\.?$|let's see|i see|oh\.?$|right\.?$|yeah\.?$|yes\.?$|huh|err|maybe\.?|alternatively|or perhaps|on second thought)\b/i;
+  const MIN_LEN = 6;
+
+  // Walk backwards; prefer the most recent substantive thought.
+  for (let i = lines.length - 1; i >= 0; i--) {
+    const line = lines[i];
+    if (line.length < MIN_LEN) continue;
+    if (FILLER_RE.test(line)) continue;
+    return line;
+  }
+
+  // Ultimate fallback.
+  return lines[lines.length - 1];
+}
+
+function truncateSnippet(snippet: string): string {
+  return snippet.length > MAX_SNIPPET_LEN
+    ? snippet.slice(0, MAX_SNIPPET_LEN - 1) + "…"
+    : snippet;
+}
+
+function getLatestThinkingSnippet(message: { content?: unknown[] }): string | undefined {
+  if (!Array.isArray(message.content)) return undefined;
+  const blocks = message.content.filter(
+    (b): b is { type: string; thinking?: string; text?: string } =>
+      typeof b === "object" &&
+      b !== null &&
+      (b as { type?: unknown }).type === "thinking",
+  );
+  if (blocks.length === 0) return undefined;
+  const latest = blocks[blocks.length - 1];
+  const text = (latest.thinking ?? latest.text ?? "").trimEnd();
+  if (!text) return undefined;
+  const intent = getLatestThinkingIntent(text);
+  return intent ? truncateSnippet(intent) : undefined;
+}
+
+function maybeRestoreWorkingMessage(ctx: { ui: ExtensionCommandContext["ui"] }, always = false): void {
+  if (always || lastShownSnippet !== undefined) {
+    lastShownSnippet = undefined;
+    ctx.ui.setWorkingMessage();
+  }
+}
+
 export default function (pi: ExtensionAPI) {
   installCalmPresentationAdapter("collapsed-thinking", installCalmAssistantLayout);
   installCalmPresentationAdapter(
@@ -119,8 +178,43 @@ export default function (pi: ExtensionAPI) {
   );
   // Hide every tool row regardless of which extension owns the tool.
   installCalmPresentationAdapter("tool-row", installCalmToolExecutionLayout);
+  // Hide custom entry rows (e.g. agy-native-event, agy-poll-run) unless exempted.
+  installCalmPresentationAdapter("custom-entry-row", installCalmCustomEntryLayout);
   // Working... is non-optional chrome for this package.
   installCalmPresentationAdapter("working-lock", installCalmWorkingLock);
+
+  // Live thinking line in the always-visible Working row.
+  pi.on("message_update", async (event, ctx) => {
+    if (!ctx.hasUI) return;
+    const pref = getCalmPreference();
+    if (!pref.active || pref.thinking) return;
+
+    const snippet = getLatestThinkingSnippet(event.message);
+    if (snippet && snippet !== lastShownSnippet) {
+      lastShownSnippet = snippet;
+      ctx.ui.setWorkingMessage(snippet);
+    }
+  });
+
+  pi.on("message_end", async (_event, ctx) => {
+    if (!ctx.hasUI) return;
+    maybeRestoreWorkingMessage(ctx);
+  });
+
+  pi.on("turn_end", async (_event, ctx) => {
+    if (!ctx.hasUI) return;
+    maybeRestoreWorkingMessage(ctx, true);
+  });
+
+  pi.on("session_start", async (_event, ctx) => {
+    if (!ctx.hasUI) return;
+    maybeRestoreWorkingMessage(ctx, true);
+  });
+
+  pi.on("session_shutdown", async (_event, ctx) => {
+    if (!ctx.hasUI) return;
+    maybeRestoreWorkingMessage(ctx, true);
+  });
 
   let exportRendering = false;
   let removeTerminalInputHandler: (() => void) | undefined;
@@ -185,6 +279,8 @@ export default function (pi: ExtensionAPI) {
     const expanded = ctx.ui.getToolsExpanded();
     ctx.ui.setToolsExpanded(!expanded);
     ctx.ui.setToolsExpanded(expanded);
+    // Clear any custom working message when calm state changes.
+    maybeRestoreWorkingMessage(ctx, true);
   };
 
   const setPreference = (
@@ -206,7 +302,27 @@ export default function (pi: ExtensionAPI) {
     setCalmStockExportRendering(false);
     applyAndRefresh(loadCalmPreference(), ctx);
     removeTerminalInputHandler?.();
+
+    // Debounce Ctrl+T because terminals can emit the same sequence twice.
+    let lastToggleTime = 0;
+    const TOGGLE_DEBOUNCE_MS = 300;
     removeTerminalInputHandler = ctx.ui.onTerminalInput((data) => {
+      // Intercept Ctrl+T to toggle calm on/off.
+      if (getKeybindings().matches(data, "app.thinking.toggle")) {
+        const now = Date.now();
+        if (now - lastToggleTime < TOGGLE_DEBOUNCE_MS) {
+          return { consume: true };
+        }
+        lastToggleTime = now;
+        const current = getCalmPreference();
+        if (current.active) {
+          setPreference({ active: false, thinking: false }, ctx);
+        } else {
+          setPreference({ active: true, thinking: false }, ctx);
+        }
+        return { consume: true };
+      }
+
       if (!getKeybindings().matches(data, "tui.input.submit")) {
         return undefined;
       }
